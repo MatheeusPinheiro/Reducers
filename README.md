@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Exemplo de Reducer com TypeScript
 
-## Getting Started
+Este projeto contém um exemplo simples de **reducer** em TypeScript para gerenciar uma lista de itens.  
+Ele segue o padrão do React `useReducer`, mas pode ser usado em qualquer projeto TypeScript ou JavaScript moderno.
 
-First, run the development server:
+## O que é um reducer?
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Um **reducer** é uma função pura que recebe dois parâmetros:
+- **state**: o estado atual.
+- **action**: uma instrução descrevendo a mudança desejada.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+O reducer retorna **um novo estado**, sem modificar o estado anterior diretamente (imutabilidade).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Estrutura do projeto
 
-## Learn More
+- **types/Item.ts** → define o tipo `Item` (id, texto, status concluído).
+- **reducers/listReducer.ts** → contém a lógica do reducer.
+- **componentes React (opcional)** → podem usar o `listReducer` com `useReducer`.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Código do reducer
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```ts
+import { Item } from "@/types/Item";
 
-## Deploy on Vercel
+type AddAction = {
+    type: 'add';
+    payload: { text: string };
+}
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+type EditTextAction = {
+    type: 'editText';
+    payload: { id: number; newText: string };
+}
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+type ToggleDoneAction = {
+    type: 'toggleDone';
+    payload: { id: number };
+}
+
+type RemoveAction = {
+    type: 'remove';
+    payload: { id: number };
+}
+
+type ListActions = AddAction | EditTextAction | ToggleDoneAction | RemoveAction;
+
+export const listReducer = (list: Item[], action: ListActions): Item[] => {
+    switch(action.type){
+        case 'add':
+            return [...list, { id: (list.length + 1), text: action.payload.text, done: false }];
+        
+        case 'editText':
+            return list.map(item =>
+                item.id === action.payload.id
+                    ? { ...item, text: action.payload.newText }
+                    : item
+            );
+
+        case 'toggleDone':
+            return list.map(item =>
+                item.id === action.payload.id
+                    ? { ...item, done: !item.done }
+                    : item
+            );
+
+        case 'remove':
+            return list.filter(item => item.id !== action.payload.id);
+
+        default:
+            return list;
+    }
+};
